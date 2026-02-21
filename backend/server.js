@@ -43,6 +43,8 @@ app.listen(PORT, async () => {
     console.log(`Server running on port ${PORT}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
 
-    // Seed database with base categories
+    // Seed database with base data
+    const { seedCategories, seedTestUser } = require('./database/seeder');
     await seedCategories();
+    await seedTestUser();
 });

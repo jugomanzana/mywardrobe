@@ -33,8 +33,36 @@ const seedCategories = async () => {
             console.log('Categorias table already has data. Skipping seeding.');
         }
     } catch (error) {
-        console.error('Error seeding database:', error.message);
+        console.error('Error seeding categories:', error.message);
     }
 };
 
-module.exports = { seedCategories };
+const seedTestUser = async () => {
+    try {
+        const bcrypt = require('bcryptjs');
+
+        // Check if any user exists
+        const [rows] = await db.execute('SELECT COUNT(*) as count FROM Usuarios');
+        const count = rows[0].count;
+
+        if (count === 0) {
+            console.log('Seeding table: Usuarios (Test User)...');
+
+            const email = 'user@example.com';
+            const plainPassword = 'password123';
+            const salt = await bcrypt.genSalt(10);
+            const passwordHash = await bcrypt.hash(plainPassword, salt);
+
+            const query = 'INSERT INTO Usuarios (email, password_hash) VALUES (?, ?)';
+            await db.execute(query, [email, passwordHash]);
+
+            console.log(`Successfully seeded Usuarios table with test user: ${email}`);
+        } else {
+            console.log('Usuarios table already has data. Skipping test user seeding.');
+        }
+    } catch (error) {
+        console.error('Error seeding test user:', error.message);
+    }
+};
+
+module.exports = { seedCategories, seedTestUser };
